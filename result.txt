@@ -1,0 +1,1 @@
+here is the result of one and two : "hello i am text file ", "hello I am text two file, Hello Node "

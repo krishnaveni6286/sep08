@@ -155,24 +155,81 @@
 
 
 
-const {readFile, writeFile} = require("fs").promises;
-// const untils = require("util");
-// const readFilePromise = untils.promisify(readFile);
-// const writeText = untils.promisify(writeFile);
+// const {readFile, writeFile} = require("fs").promises;
+// // const untils = require("util");
+// // const readFilePromise = untils.promisify(readFile);
+// // const writeText = untils.promisify(writeFile);
 
 
 
-const start = async () => {
-    try {
-        const first = await readFile("text.txt", "utf8");
-        const second = await readFile("text2.txt", "utf8");
-        await writeFile("result.txt", `here is the result of one and two : ${first}, ${second}`);
-        console.log(first, second);
-    }
-    catch {
-        console.log(err);
-    }
+// const start = async () => {
+//     try {
+//         const first = await readFile("text.txt", "utf8");
+//         const second = await readFile("text2.txt", "utf8");
+//         await writeFile("result.txt", `here is the result of one and two : ${first}, ${second}`);
+//         console.log(first, second);
+//     }
+//     catch {
+//         console.log(err);
+//     }
 
 
+// }
+// start();
+
+// events module and event emitter
+
+
+//EXAMPLE of event emitter
+
+// const http = require("http");
+
+// // Using Event Emitter API
+
+// class : http.Server 
+
+// Event :"request"
+// const server = http.createServer();
+
+// //emaits request event
+// server.on("request", (req, res) => {
+//     console.log("request event");
+//     res.end("hello world");
+// });
+
+// server.listen(5000)
+
+// const EventEmitter = require("events");
+
+// const customEmitter = new EventEmitter();
+// customEmitter.on("response", (name, id) => {
+//     console.log(`data received user ${name} with id: ${id}`);
+// });
+
+// customEmitter.on("response", (name, id) => {
+//     console.log(`data received album ${name} with id: ${id}`);
+// });
+
+// customEmitter.emit("response", "naveen", 34);
+
+
+
+// STREAMS
+
+
+const {createReadStream} = require("fs");
+// const {writeFileSync} = require("fs");
+
+// for (let i = 0; i < 10000; i++) {
+//     writeFileSync("./bigfile.txt", `hello world ${i}\n`, {flag: "a"});
+// }
+
+const stream = createReadStream("./bigfile.txt", {highWaterMark: 90000, encoding: "utf8"});
+stream.on("data", (result) => {
+    console.log(result);
+});
+
+stream.on("error", (err) => {
+    console.log(err);
 }
-start();
+);

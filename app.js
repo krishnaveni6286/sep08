@@ -1,235 +1,140 @@
+// // const express = require('express');
+// // const app = express(); // server creation just like http.createServer(), but with more features
+
+// // app.get('/', (req, res) => {
+// //     console.log('Home page requested');
+// //     res.send('Home page');
+// // });
+
+// // app.get('/about', (req, res) => {
+// //     console.log('About page requested');
+// //     res.send('About page');
+// // });
 
 
-// const a = require("./util")
-// const {b,c} = require("./names")
+// // // FIXED: use '/*' or /.*/ instead of '*'
+// // app.all(/(.*)/, (req, res) => {
+// //     console.log('404 page requested');
+// //     res.status(404).send('404 page , "resource not found"');
+// // });
 
-// a("naveen")
-// a(b)
-// a(c)
-// a("kumar")
+// // app.listen(5000, () => {
+// //     console.log('Server is running on http://localhost:3000');
+// // });
 
 
-// require("./dataone")
-// const data = require("./data")
-// console.log(data.datarray)
-// console.log(data.datobjone)
-// console.log(data)
-// console.log(data.datarray?.length)
-// console.log(data.datobjone?.name)
+// const express = require("express");
+// const app = express();
+// const path = require("path");
+// const products = require(".//products.js")
+// app.use(express.static("public")) // to serve static files like css , js , images all files present in public folder
 
-// const http = require("http")
-// const server = http.createServer((req, res) => {
-//     if (req.url === "/") {
-//         res.end("welcome to our home page")
-//         return;
-//     }
-//     if (req.url === "/about") {
-//         res.end("welcome to our about page")
-//         return;
-//     }
+// // app.get("/", (req,res)=>{
+// //     res.sendFile(path.join(__dirname, "index.html"))
 
-//     res.end(`<h1>oops error</h1>     <a href="/">go back</a>`)
+// // })
+// console.log("products" +products)
+// app.get("/", (req,res)=>{
+// res.json([{
+//     name : "John Doe",
+//     age : 30,
+//     city : "New York"   
+// },
+// {
+//     name : "Jane Smith",
+//     age : 39,
+//     city : "Los Angeles"   
+// }])
 // })
-// server.listen(5000)
-
-// console.log("server is listening on port 5000")
-
-// console.log("firsyt line of app.js")
-// setTimeout(() => {
-//     console.log("second line of app.js")
-// }, 0);
-// console.log("third line of app.js")
-
-// console.log("firsyt line of app.js")
-// setInterval(() => {
-//     console.log("second line of app.js")
-// }, 1000);
-// console.log("third line of app.js")
 
 
-// const http = require("http");
+// app.get("/products", (req,res)=>{
 
-// const server = http.createServer((req, res) => {
-//     if (req.url === "/") {
-//         res.end("welcome to our home page");
-//         return;
-//     }
+//     const newProducts = products.map((product)=>{
+//         const {id, name, price} = product;
+//         return {id, name, price};
+//     })
 
-//     if (req.url === "/about") {
-//         // Simulate heavy computation
-//         for (let i = 0; i < 1000; i++) {
-//             for (let j = 0; j < 1000; j++) {
-//                 console.log(`${i} ${j}`);
-//             }
-//         }
-//         res.end("welcome to our about page");
-//         return;
-//     }
+//     res.json(newProducts)
+// })
 
-//     console.log("request event");
-//     res.end("hello world");
-// });
+// // app.get("/products/1", (req,res)=>{
+// //     const singleProduct = products.find((product)=> product.id === 1)   
+// //     if(!singleProduct){
+// //         return res.status(404).send("Product does not exist")
+// //     }       
+// //     return res.json(singleProduct)
+// // })        
 
-// server.listen(5000, () => {
-//     console.log("server listening on port 5000....");
-// });
-// If you only visit /, no problem — it’s fast.
+// app.get("/products/:id", (req,res)=>{
+//     const {id} = req.params
+//     const singleProduct = products.find((product)=> product.id === Number(id))   
+//     if(!singleProduct){
+//         return res.status(404).send("Product does not exist")
+//     }       
+//     return res.json(singleProduct)
+// })        
 
-// If someone is hammering /about, it blocks the entire server temporarily.
+// app.get("/products/:id/reviews/:reviewId", (req,res)=>{
+//     console.log(req.params)
+//     res.send("Hello world")
+// })
 
-// worker.js is NOT just another module — it’s a completely separate Node thread.
+// // app.get("/api/v1/query", (req,res)=>{  // in url query replace it with any condition like api/vi/products?search=a&limit=2
+// //    console.log(req.query)
+// //    res.send("Hello world")
+// // })
 
-// server.js and worker.js talk through messages (not function calls).
-
-
-// fs.readFile("text.txt", "utf8", (err, data) => {
-//     if (err) {       
-//         console.log(err);
-//         return;
+// app.get("/api/v1/query", (req,res)=>{  
+//     const {search, limit} = req.query
+//     let sortedProducts = [...products]  
+//     if(search){
+//         sortedProducts = sortedProducts.filter((product)=>{
+//             return product.name.startsWith(search)
+//         })
 //     }   
-//     else {
-//         console.log(data);
+//     if(limit){
+//         sortedProducts = sortedProducts.slice(0, Number(limit))
 //     }   
-// });
-
-
-
-// const getText = (path) => {
-//     return new Promise((resolve, reject) => {
-//         readFile(path, "utf8", (err, data) => {
-//             if (err) {              
-//                 reject(err);
-//                 return;
-//             }
-//             else {
-//                 resolve(data);
-//             }
-//         });
+//     if(sortedProducts.length < 1){
+//         // res.status(200).send("no products matched your search")
+//         return res.status(200).json({success : true, data : []})
 //     }
-//     );
-// };
+//     res.status(200).json(sortedProducts)
+// //    res.send("Hello world")
+// })
+// app.all(/(.*)/, (req,res)=>{  
+//     res.status(404).send("404 , resource not found")
+// })
+
+// app.listen(5000, ()=>{
+//     console.log("servecr is listening at port 5000")    
+// })
 
 
-// const start = async () => {
-//     try {
-//         const first = await getText("text.txt");
-//         const second = await getText("text2.txt");
-//         console.log(first, second);
-//     }
-//     catch {
-//         console.log(err);
-//     }
+//middleware SS
 
+// const express = require("express");
+// const app = express();
 
-// }
-// start();
-// getText("text.txt")
-//     .then((result) => console.log(result))
-//     .catch((err) => console.log(err));
-
-
-
-// const {readFile, writeFile} = require("fs");
-// const untils = require("util");
-// const readFilePromise = untils.promisify(readFile);
-// const writeText = untils.promisify(writeFile);
-
-
-
-// const start = async () => {
-//     try {
-//         const first = await readFilePromise("text.txt", "utf8");
-//         const second = await readFilePromise("text2.txt", "utf8");
-//         await writeText("result.txt", `here is the result : ${first}, ${second}`);
-//         console.log(first, second);
-//     }
-//     catch {
-//         console.log(err);
-//     }
-
-
-// }
-// start();
-
-
-
-
-
-// const {readFile, writeFile} = require("fs").promises;
-// // const untils = require("util");
-// // const readFilePromise = untils.promisify(readFile);
-// // const writeText = untils.promisify(writeFile);
-
-
-
-// const start = async () => {
-//     try {
-//         const first = await readFile("text.txt", "utf8");
-//         const second = await readFile("text2.txt", "utf8");
-//         await writeFile("result.txt", `here is the result of one and two : ${first}, ${second}`);
-//         console.log(first, second);
-//     }
-//     catch {
-//         console.log(err);
-//     }
-
-
-// }
-// start();
-
-// events module and event emitter
-
-
-//EXAMPLE of event emitter
-
-// const http = require("http");
-
-// // Using Event Emitter API
-
-// class : http.Server 
-
-// Event :"request"
-// const server = http.createServer();
-
-// //emaits request event
-// server.on("request", (req, res) => {
-//     console.log("request event");
-//     res.end("hello world");
-// });
-
-// server.listen(5000)
-
-// const EventEmitter = require("events");
-
-// const customEmitter = new EventEmitter();
-// customEmitter.on("response", (name, id) => {
-//     console.log(`data received user ${name} with id: ${id}`);
-// });
-
-// customEmitter.on("response", (name, id) => {
-//     console.log(`data received album ${name} with id: ${id}`);
-// });
-
-// customEmitter.emit("response", "naveen", 34);
-
-
-
-// STREAMS
-
-
-const {createReadStream} = require("fs");
-// const {writeFileSync} = require("fs");
-
-// for (let i = 0; i < 10000; i++) {
-//     writeFileSync("./bigfile.txt", `hello world ${i}\n`, {flag: "a"});
+// const logger = (req, res, next) => {
+//      const method = req.method;
+//     const url = req.url;
+//     const time = new Date().getFullYear();
+//     console.log(`Request Method: ${method}, Request URL: ${url}, Time: ${time}`);
+//     next(); //to pass it to the next middleware or route handler because middleware function should always end with next() or res.send() or res.json()
+//     //if next is not called , the request will be left hanging in simple terms it will not proceed to the next middleware or route handler
 // }
 
-const stream = createReadStream("./bigfile.txt", {highWaterMark: 90000, encoding: "utf8"});
-stream.on("data", (result) => {
-    console.log(result);
-});
+// app.get("/", logger,(req, res) => {
+// //    await logger();  
+//     res.send("Home Page");
+// });
 
-stream.on("error", (err) => {
-    console.log(err);
-}
-);
+// app.get("/about", logger, (req, res) => {
+//     res.send("About Page");
+// }); 
+
+// app.listen(5000, () => {
+//     console.log("Server is running on http://localhost:5000");
+// });
